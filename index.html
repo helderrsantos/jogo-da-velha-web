@@ -9,22 +9,77 @@
     <title>Duelo das varinhas</title>
 </head>
 <body>
-    <h1>Duelo das varinhas</h1>
-    <main class="container">
-        <div><input type="button" value="_"><input type="button" value="_"><input type="button" value="_"></div>
-        <div><input type="button" value="_"><input type="button" value="_"><input type="button" value="_"></div>
-        <div><input type="button" value="_"><input type="button" value="_"><input type="button" value="_"></div>
-        <input type="button" value="Reiniciar" id="reiniciar">
-    </main>
-   
-    
-    <p id="res"></p>
+    <h1 class="titulo">
+        <span class="faisca" aria-hidden="true">⚡</span>
+        <span class="titulo-texto">Duelo das varinhas</span>
+        <span class="faisca" aria-hidden="true">⚡</span>
+    </h1>
 
-    <audio autoplay loop>
+    <!-- Tela de seleção de duelistas -->
+    <div id="setup" class="overlay">
+        <div class="setup-card">
+            <h2>Escolha os duelistas</h2>
+            <div class="setup-jogadores">
+                <div class="setup-jogador">
+                    <h3>Jogador 1</h3>
+                    <input type="text" id="nome1" maxlength="14" placeholder="Nome do jogador 1" autocomplete="off">
+                    <div class="galeria" id="galeria1"></div>
+                </div>
+                <div class="setup-jogador">
+                    <h3>Jogador 2</h3>
+                    <input type="text" id="nome2" maxlength="14" placeholder="Nome do jogador 2" autocomplete="off">
+                    <div class="galeria" id="galeria2"></div>
+                </div>
+            </div>
+            <p id="setup-erro" class="setup-erro"></p>
+            <button id="btn-comecar">Começar duelo</button>
+        </div>
+    </div>
+
+    <main class="container oculto" id="tabuleiro">
+        <div><input type="button" class="casa" value="_"><input type="button" class="casa" value="_"><input type="button" class="casa" value="_"></div>
+        <div><input type="button" class="casa" value="_"><input type="button" class="casa" value="_"><input type="button" class="casa" value="_"></div>
+        <div><input type="button" class="casa" value="_"><input type="button" class="casa" value="_"><input type="button" class="casa" value="_"></div>
+        <p id="vez" class="oculto"></p>
+    </main>
+
+    <!-- Overlay de fim de partida -->
+    <div id="overlay" class="overlay oculto">
+        <div class="overlay-card">
+            <button id="overlay-fechar" class="overlay-fechar" title="Ver tabuleiro">✕</button>
+            <img id="overlay-img" src="" alt="">
+            <h2 id="overlay-titulo"></h2>
+            <p id="overlay-sub"></p>
+            <div id="overlay-ranking" class="mini-ranking"></div>
+            <div class="overlay-botoes">
+                <button id="overlay-jogar">Jogar novamente</button>
+                <button id="overlay-trocar" class="btn-secundario">Trocar duelistas</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay do ranking completo -->
+    <div id="ranking-overlay" class="overlay oculto">
+        <div class="overlay-card">
+            <h2>🏆 Ranking de vitórias</h2>
+            <div id="ranking-lista" class="mini-ranking"></div>
+            <div class="overlay-botoes">
+                <button id="ranking-fechar">Fechar</button>
+                <button id="ranking-limpar" class="btn-secundario">Limpar ranking</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botões flutuantes -->
+    <button id="btn-resultado" class="btn-flutuante oculto" title="Ver resultado">🏁</button>
+    <button id="btn-ranking" class="btn-flutuante" title="Ver ranking">🏆</button>
+    <button id="btn-musica" class="btn-flutuante" title="Ligar/desligar música">🔇</button>
+
+    <audio id="tema" loop>
         <source src="./imagens/Harry Potter Theme Song.mp3">
     </audio>
-    
+
     <script src="./game.js"></script>
-    
+
 </body>
 </html>

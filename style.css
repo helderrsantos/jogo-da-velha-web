@@ -1,12 +1,96 @@
+* {
+    box-sizing: border-box;
+}
+
 body {
     background-image: url(./imagens/hogwarts.jpg);
     background-repeat: no-repeat;
     background-size:cover;
-    margin-left: 20px;
+    background-attachment: fixed;
+    margin: 0;
+    padding: 12px;
     font-family: Verdana, Helvetica, sans-serif;
-    font-size: 1.4em;
+    font-size: clamp(1em, 3.2vw, 1.4em);
     color:rgba(0, 0, 0, 0.747);
     text-align: center;
+}
+
+h1 {
+    font-size: clamp(1.6em, 7vw, 3em);
+    margin: 8px 0 16px;
+}
+
+.titulo {
+    font-weight: 800;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(8px, 3vw, 20px);
+    /* entrada ao carregar (uma vez) + pulso de glow (contínuo) */
+    animation: titulo-entrada 0.9s cubic-bezier(0.18, 0.89, 0.32, 1.28) both,
+               titulo-pulso 2.8s ease-in-out 0.9s infinite;
+}
+
+.titulo-texto {
+    background: linear-gradient(90deg, #a8842a 0%, #fff7cc 25%, #ffd86b 50%, #fff7cc 75%, #a8842a 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    /* brilho dourado deslizante + tremeluzir de feitiço */
+    animation: titulo-brilho 4s linear infinite,
+               titulo-flicker 6s ease-in-out infinite;
+}
+
+.faisca {
+    color: #ffd86b;
+    font-size: 0.7em;
+    filter: drop-shadow(0 0 8px rgba(255, 216, 107, 0.9));
+    animation: faisca-cintila 1.8s ease-in-out infinite;
+}
+
+/* a faísca da direita cintila fora de sincronia com a da esquerda */
+.faisca:last-child {
+    animation-delay: 0.9s;
+}
+
+@keyframes titulo-entrada {
+    0%   { opacity: 0; transform: scale(0.7) translateY(-10px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes titulo-brilho {
+    to { background-position: 200% center; }
+}
+
+@keyframes titulo-pulso {
+    0%, 100% { filter: drop-shadow(0 0 6px rgba(212, 175, 55, 0.45)); }
+    50%      { filter: drop-shadow(0 0 16px rgba(255, 216, 107, 0.9)); }
+}
+
+@keyframes titulo-flicker {
+    0%, 90%, 100% { opacity: 1; }
+    92% { opacity: 0.4; }
+    94% { opacity: 1; }
+    96% { opacity: 0.6; }
+    98% { opacity: 1; }
+}
+
+@keyframes faisca-cintila {
+    0%, 100% { transform: scale(1) rotate(0deg);    opacity: 0.85; }
+    50%      { transform: scale(1.35) rotate(12deg); opacity: 1; }
+}
+
+/* Respeita quem prefere menos animação */
+@media (prefers-reduced-motion: reduce) {
+    .titulo, .titulo-texto, .faisca {
+        animation: none;
+    }
+    .titulo {
+        filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.6));
+    }
 }
 
 .container{
@@ -14,53 +98,440 @@ body {
     background-size: cover;
 }
 
-input {
+.casa {
     background-color: #ffffff25;
-    font-size: 6vw;
-    width: 10vw;
-    height:10vw;
-    margin: 0;
+    font-size: clamp(28px, 9vw, 64px);
+    width: clamp(70px, 24vw, 150px);
+    height: clamp(70px, 24vw, 150px);
     color: rgba(0, 0, 0, 0);
     margin: 3px;
     border-radius: 7px;
-    transform: 0.5s;
+    transition: transform 0.2s;
     border-color: black;
 }
-input:hover{
+.casa:hover{
     transform:scale(1.07);
 }
 
-#reiniciar {
-    margin-top: 2%;
-    width: 10vw;
-    height:3vw;
-    font-size: 15px;
-    color: black;
+.oculto {
+    display: none !important;
 }
 
-#reiniciar:hover{
-    background-color: rgba(255, 123, 0, 0.822);
-    color:white;
+/* ===================== OVERLAY DE FIM DE PARTIDA ===================== */
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.75);
+    z-index: 100;
+    animation: fade-in 0.3s ease;
+}
+
+.overlay.oculto {
+    display: none;
+}
+
+.overlay-card {
+    position: relative;
+    background: linear-gradient(160deg, #2a1d4e, #0e0b1f);
+    border: 2px solid #d4af37;
+    border-radius: 16px;
+    padding: 28px 36px;
+    max-width: 90vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    text-align: center;
+    color: #f5f0e1;
+    box-shadow: 0 0 40px rgba(212, 175, 55, 0.6);
+    animation: pop-in 0.45s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+
+.overlay-card .overlay-fechar {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: #d4af37;
+    border: 2px solid #d4af37;
+    border-radius: 50%;
+    font-size: 16px;
+    line-height: 1;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.2s, color 0.2s;
+}
+
+.overlay-card .overlay-fechar:hover {
+    background: #d4af37;
+    color: #1a1333;
+    transform: scale(1.1);
+}
+
+.overlay-card img {
+    width: 140px;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid #d4af37;
+    box-shadow: 0 0 25px rgba(212, 175, 55, 0.8);
+    margin-bottom: 16px;
+}
+
+.overlay-card h2 {
+    margin: 8px 0;
+    font-size: 2em;
+    color: #ffd86b;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+}
+
+.overlay-card p {
+    margin: 4px 0 22px;
+    font-size: 0.95em;
+    color: #e8e2d0;
+}
+
+.overlay-card button {
+    background: #d4af37;
+    color: #1a1333;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 26px;
+    font-size: 0.9em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.2s;
+}
+
+.overlay-card button:hover {
+    background: #ffd86b;
+    transform: scale(1.06);
+}
+
+/* ===================== TELA DE SELEÇÃO (SETUP) ===================== */
+
+.setup-card {
+    background: linear-gradient(160deg, #2a1d4e, #0e0b1f);
+    border: 2px solid #d4af37;
+    border-radius: 16px;
+    padding: 24px 32px;
+    max-width: 92vw;
+    max-height: 92vh;
+    overflow-y: auto;
+    text-align: center;
+    color: #f5f0e1;
+    box-shadow: 0 0 40px rgba(212, 175, 55, 0.6);
+    animation: pop-in 0.45s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+
+.setup-card h2 {
+    margin: 0 0 20px;
+    color: #ffd86b;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+}
+
+.setup-jogadores {
+    display: flex;
+    gap: 28px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.setup-jogador {
+    flex: 1 1 240px;
+    max-width: 300px;
+}
+
+.setup-jogador h3 {
+    margin: 0 0 10px;
+    color: #ffd86b;
+    font-size: 1.1em;
+}
+
+.setup-jogador input[type="text"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 2px solid #d4af37;
+    background: rgba(255, 255, 255, 0.95);
+    color: #1a1333;
+    font-size: 0.9em;
+    margin-bottom: 14px;
+}
+
+.galeria {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.avatar {
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 8px 4px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.15s, border-color 0.2s, background 0.2s;
+}
+
+.avatar:hover {
+    transform: translateY(-3px);
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.avatar img {
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid #d4af37;
+}
+
+.avatar img.sem-img {
+    background: #2a1d4e;
+}
+
+.avatar span {
+    font-size: 0.75em;
+    color: #f5f0e1;
+}
+
+.avatar.selecionado {
+    border-color: #ffd86b;
+    background: rgba(212, 175, 55, 0.25);
+    box-shadow: 0 0 16px rgba(212, 175, 55, 0.7);
+}
+
+.setup-erro {
+    color: #ff8a8a;
+    min-height: 1.2em;
+    margin: 16px 0 8px;
+    font-size: 0.85em;
+}
+
+#btn-comecar {
+    background: #d4af37;
+    color: #1a1333;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 30px;
+    font-size: 1em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.2s;
+}
+
+#btn-comecar:hover {
+    background: #ffd86b;
+    transform: scale(1.06);
+}
+
+/* ===================== INDICADOR DE VEZ ===================== */
+
+#vez {
+    font-size: 1em;
+    color: #1a1333;
+    font-weight: bold;
+    background: rgba(255, 216, 107, 0.85);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border-radius: 20px;
+    margin-top: 14px;
+}
+
+.vez-avatar {
+    width: 28px;
+    height: 28px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid #1a1333;
+}
+
+/* ===================== BOTÕES / AÇÕES DO OVERLAY ===================== */
+
+.overlay-botoes {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.overlay-card .btn-secundario {
+    background: transparent;
+    color: #ffd86b;
+    border: 2px solid #d4af37;
+}
+
+.overlay-card .btn-secundario:hover {
+    background: rgba(212, 175, 55, 0.2);
+}
+
+/* ===================== RANKING ===================== */
+
+.mini-ranking {
+    margin: 0 0 20px;
+    min-width: 240px;
+}
+
+.ranking-lista {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    text-align: left;
+}
+
+.ranking-lista li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.06);
+    margin-bottom: 6px;
+}
+
+.ranking-lista li:nth-child(1) { background: rgba(212, 175, 55, 0.3); }
+
+.ranking-lista .pos {
+    font-weight: bold;
+    color: #ffd86b;
+    width: 2.2em;
+}
+
+.ranking-lista .nome {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ranking-lista .vit {
+    font-size: 0.8em;
+    color: #e8e2d0;
+    white-space: nowrap;
+}
+
+.ranking-vazio {
+    color: #c9c2b0;
     font-style: italic;
+    font-size: 0.85em;
 }
 
-#res{
-    font-size: 40px;
-    color: black;
-    margin-top: 0;
-    font-style: italic;
-    font-weight: bolder;
-    animation: effect;
-    animation-iteration-count: infinite;
-    animation-duration: 5s;
-    animation-direction:alternate-reverse;
+/* ===================== BOTÕES FLUTUANTES ===================== */
+
+.btn-flutuante {
+    position: fixed;
+    bottom: 16px;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 2px solid #d4af37;
+    background: rgba(26, 19, 51, 0.85);
+    font-size: 22px;
+    cursor: pointer;
+    z-index: 110;
+    transition: transform 0.15s, background 0.2s;
 }
 
-@keyframes effect{
-    0%{color: rgba(184, 172, 3, 0.493);}
-    20%{color: rgba(146, 167, 29, 0.795);}
-    50%{color: rgba(189, 126, 8, 0.863);}
-    80%{color: rgba(190, 115, 16, 0.89);}
-    100%{color:yellow;}
+.btn-flutuante:hover {
+    transform: scale(1.1);
+    background: rgba(42, 29, 78, 0.95);
+}
+
+#btn-musica { right: 16px; }
+#btn-ranking { right: 80px; }
+#btn-resultado { left: 16px; }
+
+@keyframes fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes pop-in {
+    0%   { transform: scale(0.6); opacity: 0; }
+    100% { transform: scale(1);   opacity: 1; }
+}
+
+/* ===================== RESPONSIVO ===================== */
+
+/* Tablets e telas médias */
+@media (max-width: 768px) {
+    .setup-jogadores {
+        gap: 18px;
+    }
+    .overlay-card {
+        padding: 22px 20px;
+    }
+    .overlay-card img {
+        width: 110px;
+        height: 110px;
+    }
+    .overlay-card h2 {
+        font-size: 1.6em;
+    }
+}
+
+/* Celulares */
+@media (max-width: 480px) {
+    .setup-card {
+        padding: 18px 14px;
+    }
+    .setup-jogadores {
+        flex-direction: column;
+        gap: 14px;
+        align-items: center;
+    }
+    .setup-jogador {
+        flex: 1 1 auto;
+        width: 100%;
+        max-width: 320px;
+    }
+    .avatar img {
+        width: 60px;
+        height: 60px;
+    }
+    .mini-ranking {
+        min-width: 0;
+        width: 100%;
+    }
+    .overlay-botoes button {
+        flex: 1 1 100%;
+    }
+    .btn-flutuante {
+        width: 46px;
+        height: 46px;
+        font-size: 19px;
+    }
+    #btn-musica { right: 14px; }
+    #btn-ranking { right: 70px; }
+    #btn-resultado { left: 14px; }
+}
+
+/* Modo paisagem em telas baixas: evita que o card estoure a altura */
+@media (max-height: 520px) {
+    .avatar img {
+        width: 52px;
+        height: 52px;
+    }
+    .overlay-card img {
+        width: 84px;
+        height: 84px;
+        margin-bottom: 10px;
+    }
 }
 
